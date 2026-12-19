@@ -6,7 +6,11 @@ import android.graphics.Path
 import android.view.accessibility.AccessibilityEvent
 
 class BotAccessibilityService : AccessibilityService() {
-    companion object { @Volatile var instance: BotAccessibilityService? = null }
+    companion object {
+        @Volatile var instance: BotAccessibilityService? = null
+        @Volatile var ok = 0
+        @Volatile var fail = 0
+    }
 
     override fun onServiceConnected() { instance = this }
     override fun onUnbind(intent: android.content.Intent?): Boolean { instance = null; return super.onUnbind(intent) }
@@ -17,7 +21,10 @@ class BotAccessibilityService : AccessibilityService() {
     fun gesture(strokes: List<GestureDescription.StrokeDescription>) {
         val b = GestureDescription.Builder()
         strokes.forEach { b.addStroke(it) }
-        dispatchGesture(b.build(), null, null)
+        dispatchGesture(b.build(), object : GestureResultCallback() {
+            override fun onCompleted(g: GestureDescription?) { ok++ }
+            override fun onCancelled(g: GestureDescription?) { fail++ }
+        }, null)
     }
 
     fun tapStroke(x: Float, y: Float, delay: Long = 0, dur: Long = 60): GestureDescription.StrokeDescription {

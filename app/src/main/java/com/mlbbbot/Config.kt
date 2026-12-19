@@ -24,6 +24,10 @@ object Config {
     val laneDir = P(1f, -0.6f)
     // Кнопки HUD, вокруг которых красные пиксели не считаем врагами
     val hudButtons = listOf(attack, skill1, skill2, skill3, recall, heal, flash, joystick)
+    // Смещения кнопок умений от найденной кнопки атаки, в долях высоты экрана (x тоже в долях высоты)
+    val skill1Off = P(-0.301f, 0.030f)
+    val skill2Off = P(-0.199f, -0.157f)
+    val skill3Off = P(-0.015f, -0.259f)
     const val hudRadius = 0.09f           // доля высоты
 
     // --- пороги ---

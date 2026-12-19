@@ -20,6 +20,7 @@ class CaptureService : Service() {
         @Volatile var lastFrame: Bitmap? = null
         @Volatile var width = 0
         @Volatile var height = 0
+        @Volatile var ctx: Context? = null
     }
     private var projection: MediaProjection? = null
     private var reader: ImageReader? = null
@@ -33,6 +34,7 @@ class CaptureService : Service() {
         val n = Notification.Builder(this, ch).setContentTitle("MLBB Bot").setSmallIcon(android.R.drawable.ic_menu_camera).build()
         startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
 
+        ctx = applicationContext
         val code = intent?.getIntExtra("code", 0) ?: 0
         val data = intent?.getParcelableExtra<Intent>("data") ?: return START_NOT_STICKY
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
