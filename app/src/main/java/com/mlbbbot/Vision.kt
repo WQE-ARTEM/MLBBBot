@@ -17,18 +17,25 @@ object Vision {
     /** Ищет кнопку атаки в правом нижнем углу. null — боя нет. */
     fun findLayout(bmp: Bitmap): Layout? {
         val w = bmp.width; val h = bmp.height
-        var sx = 0L; var sy = 0L; var n = 0
+        val xs = ArrayList<Float>(); val ys = ArrayList<Float>()
         var y = (h * 0.62f).toInt()
         while (y < h * 0.97f) {
             var x = (w * 0.70f).toInt()
             while (x < w * 0.93f) {
-                if (cyan(bmp.getPixel(x, y))) { sx += x; sy += y; n++ }
+                if (cyan(bmp.getPixel(x, y))) { xs.add(x.toFloat()); ys.add(y.toFloat()) }
                 x += 4
             }
             y += 4
         }
-        if (n < 60) return null
-        return Layout(sx.toFloat() / n, sy.toFloat() / n, h.toFloat())
+        if (xs.size < 60) return null
+        var cx = xs.average().toFloat(); var cy = ys.average().toFloat()
+        val r = 0.16f * h
+        repeat(3) {                                  // уточняем центр по ближайшим точкам
+            var sx = 0f; var sy = 0f; var n = 0
+            for (i in xs.indices) if (Math.hypot((xs[i] - cx).toDouble(), (ys[i] - cy).toDouble()) < r) { sx += xs[i]; sy += ys[i]; n++ }
+            if (n > 0) { cx = sx / n; cy = sy / n }
+        }
+        return Layout(cx, cy, h.toFloat())
     }
 
     private fun inHud(x: Float, y: Float, w: Int, h: Int, l: Layout): Boolean {

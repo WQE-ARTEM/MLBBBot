@@ -42,7 +42,12 @@ class CaptureService : Service() {
             it.registerCallback(object : MediaProjection.Callback() { override fun onStop() { stopSelf() } }, Handler(Looper.getMainLooper()))
         }
         val m = resources.displayMetrics
-        width = m.widthPixels; height = m.heightPixels
+        // Игра идёт в ландшафте: захватываем всегда в ландшафтном размере, даже если приложение сейчас в портрете
+        val (sw, sh) = if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val b = (getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).maximumWindowMetrics.bounds
+            Pair(b.width(), b.height())
+        } else Pair(m.widthPixels, m.heightPixels)
+        width = maxOf(sw, sh); height = minOf(sw, sh)
         reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
         projection!!.createVirtualDisplay("cap", width, height, m.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader!!.surface, null, null)
